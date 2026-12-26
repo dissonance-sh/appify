@@ -9,7 +9,13 @@ has pretty niche use cases, but can be a time saving tool.
 - icoutils (for icon extraction)
 
 ## Install
-  
+
+1. install dependencies
+```bash
+sudo pacman -S wine
+sudo pacman -S icoutils
+```
+2. install appify
 ```bash
 git clone https://github.com/dissonance-sh/appify
 cd appify
