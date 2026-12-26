@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# creates a test construct, safe for applications/files with spaces, then checks if the item exists and is a file
+if [[ -f "$1" ]]; then
+# echoes if an .exe file is located
+    echo "found file!"
+# otherwise
+else
+# echoes if an exe isnt located or if the command is messed up in anyway
+    echo "exe not located. make sure you've selected the right file."
+# ends the script
+    exit 1
+fi
+# .exe file check, "if" argument runs the isolated environment and makes sure the extension is ending in .exe
+if [[ "${1,,}" == *.exe ]]; then
+        echo "valid .exe file!"
+    else
+        echo "this file may not be an .exe, check your spelling and try again!"
+        exit 1
+fi
+# makes a parent directory in the users home if one isnt already there
+mkdir -p "$HOME/.local/share/applications"
+# chops off the folders and the applications name without the .exe
+name=$(basename "$1")
+# chops off extension in app list name
+name=${name%.*}
+# gets the full address of the exe
+path=$(realpath "$1")
+# stores the .desktop entry
+entry="$HOME/.local/share/applications/$name.desktop"
+# duplication check
+if [[ -f "$entry" ]]; then
+    echo "$name is already appified!"
+    exit 1
+fi
+# makes a directory with parent files to keep icons
+mkdir -p "$HOME/.local/share/icons"
+# creating the value to have the icons with their name
+icon="$HOME/.local/share/icons/$name.ico"
+# the tool to extract the icons, "-x" is extracting them, and "-t14" is "the icon"
+echo "grabbing icon..."
+wrestool -x -t14 "$path" > "$icon"
+# icon check
+if [[ -s "$icon" ]]; then
+    echo "icon successfully created!"
+else
+    echo "failed to create icon!"
+    rm "$icon"
+fi
+{
+# creates/overwrites the .desktop entry
+    echo "[Desktop Entry]"
+# adds the value of application to the .desktop entry
+    echo "Type=Application"
+# adds the name value to the .desktop entry
+    echo "Name=$name"
+# creates a path for sensive windows apps that need same folder access
+    echo "Path=$(dirname "$path")"
+# adds the values of the path to the .desktop entry and the path to the exe and tells wine to execute it
+    echo "Exec=wine \"$path\""
+# links the icon to the .desktop file
+    echo "Icon=$icon"
+} > "$entry"
+echo "check your app list for your new app!"
