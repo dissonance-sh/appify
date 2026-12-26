@@ -10,7 +10,7 @@ has pretty niche use cases, but can be a time saving tool.
 
 ## Install
 
-1. install dependencies
+1. install dependencies for ur distro (CachyOs install because its what I use)
 ```bash
 sudo pacman -S wine
 sudo pacman -S icoutils
